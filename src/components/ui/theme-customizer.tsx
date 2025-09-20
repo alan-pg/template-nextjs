@@ -57,9 +57,36 @@ export function ThemeCustomizer() {
               </p>
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { id: 'default', label: 'Default' },
-                  { id: 'horizontal', label: 'Horizontal' },
-                  { id: 'mini', label: 'Mini Drawer' }
+                  { 
+                    id: 'default', 
+                    label: 'Default',
+                    preview: (
+                      <div className="flex h-8 gap-1">
+                        <div className="w-3 bg-gray-400 dark:bg-gray-500 rounded"></div>
+                        <div className="flex-1 bg-gray-300 dark:bg-gray-600 rounded"></div>
+                      </div>
+                    )
+                  },
+                  { 
+                    id: 'horizontal', 
+                    label: 'Horizontal',
+                    preview: (
+                      <div className="space-y-1">
+                        <div className="h-2 bg-gray-400 dark:bg-gray-500 rounded"></div>
+                        <div className="h-5 bg-gray-300 dark:bg-gray-600 rounded"></div>
+                      </div>
+                    )
+                  },
+                  { 
+                    id: 'mini', 
+                    label: 'Mini Drawer',
+                    preview: (
+                      <div className="flex h-8 gap-1">
+                        <div className="w-1.5 bg-gray-400 dark:bg-gray-500 rounded"></div>
+                        <div className="flex-1 bg-gray-300 dark:bg-gray-600 rounded"></div>
+                      </div>
+                    )
+                  }
                 ].map((layout) => (
                   <Card
                     key={layout.id}
@@ -71,7 +98,9 @@ export function ThemeCustomizer() {
                     onClick={() => updateConfig({ layout: layout.id as LayoutType })}
                   >
                     <div className="text-center">
-                      <div className="h-8 bg-gray-300 dark:bg-gray-600 rounded mb-2"></div>
+                      <div className="mb-2">
+                        {layout.preview}
+                      </div>
                       <span className="text-xs font-medium">{layout.label}</span>
                     </div>
                   </Card>

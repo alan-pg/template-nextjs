@@ -3,6 +3,7 @@ import { Topbar } from '@/components/dashboard/topbar';
 import { ThemeCustomizer } from '@/components/ui/theme-customizer';
 import { ThemeToggleButton } from '@/components/ui/theme-toggle-button';
 import { getUser } from '@/lib/dal';
+import { DashboardLayoutClient } from '@/components/dashboard/dashboard-layout-client';
 
 export default async function DashboardLayout({
   children,
@@ -13,14 +14,14 @@ export default async function DashboardLayout({
   const user = await getUser();
 
   return (
-    <div className="min-h-screen bg-theme transition-colors duration-300">
+    <DashboardLayoutClient user={user}>
       <Sidebar user={user} />
       <Topbar user={user} />
-      <main className="ml-64 mt-16 p-6">
+      <main>
         {children}
       </main>
       <ThemeToggleButton />
       <ThemeCustomizer />
-    </div>
+    </DashboardLayoutClient>
   );
 }
