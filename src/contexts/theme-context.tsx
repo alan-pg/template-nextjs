@@ -53,6 +53,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     const currentScheme = COLOR_SCHEMES.find(scheme => scheme.id === config.colorScheme) || COLOR_SCHEMES[0];
     const root = document.documentElement;
 
+    // Adicionar classe de transição para animações suaves
+    root.style.setProperty('--theme-transition', 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)');
+
     // Aplicar cores baseadas no modo
     const colors = config.mode === 'dark' 
       ? {
@@ -68,29 +71,50 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           border: currentScheme.border.light
         };
 
-    // Definir CSS variables
-    root.style.setProperty('--color-primary', currentScheme.primary);
-    root.style.setProperty('--color-primary-dark', currentScheme.primaryDark);
-    root.style.setProperty('--color-secondary', currentScheme.secondary);
-    root.style.setProperty('--color-accent', currentScheme.accent);
-    root.style.setProperty('--color-background', colors.background);
-    root.style.setProperty('--color-surface', colors.surface);
-    root.style.setProperty('--color-text', colors.text);
-    root.style.setProperty('--color-border', colors.border);
+    // Definir CSS variables com transições
+    const setColorProperty = (property: string, value: string) => {
+      root.style.setProperty(property, value);
+    };
 
-    // Aplicar classe do modo escuro
-    if (config.mode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    setColorProperty('--color-primary', currentScheme.primary);
+    setColorProperty('--color-primary-dark', currentScheme.primaryDark);
+    setColorProperty('--color-secondary', currentScheme.secondary);
+    setColorProperty('--color-accent', currentScheme.accent);
+    setColorProperty('--color-background', colors.background);
+    setColorProperty('--color-surface', colors.surface);
+    setColorProperty('--color-text', colors.text);
+    setColorProperty('--color-border', colors.border);
+
+    // Gradientes dinâmicos
+    setColorProperty('--gradient-primary', `linear-gradient(135deg, ${currentScheme.primary} 0%, ${currentScheme.primaryDark} 100%)`);
+    setColorProperty('--gradient-secondary', `linear-gradient(135deg, ${currentScheme.accent} 0%, ${currentScheme.primary} 100%)`);
+
+    // Aplicar classe do modo escuro com animação
+    const applyDarkMode = () => {
+      if (config.mode === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+    };
+
+    // Pequeno delay para transições suaves do modo escuro
+    setTimeout(applyDarkMode, 50);
 
     // Aplicar direção do texto
     root.dir = config.direction;
 
     // Aplicar classe da fonte
-    root.className = root.className.replace(/font-\w+/g, '');
+    const currentFontClasses = root.className.match(/font-[\w-]+/g) || [];
+    currentFontClasses.forEach(cls => root.classList.remove(cls));
     root.classList.add(`font-${config.fontFamily}`);
+
+    // Aplicar largura do layout
+    if (config.width === 'container') {
+      root.classList.add('container-layout');
+    } else {
+      root.classList.remove('container-layout');
+    }
 
   }, [config, isLoaded]);
 
