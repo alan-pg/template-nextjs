@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Rotas protegidas - verificação otimista (apenas se existe token)
+  // Rotas protegidas - verificação simples apenas se existe token
   if (pathname.startsWith('/dashboard')) {
     const token = request.cookies.get('session')?.value;
 

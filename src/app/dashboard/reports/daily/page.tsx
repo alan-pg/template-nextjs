@@ -1,8 +1,8 @@
-'use client';
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getUser } from '@/lib/dal';
+import { ProtectedPage } from '@/components/auth/protected-page';
 
 const dailyReports = [
   {
@@ -25,9 +25,16 @@ const dailyReports = [
   },
 ];
 
-export default function DailyReportsPage() {
+export default async function DailyReportsPage() {
+  const user = await getUser();
+
   return (
-    <div className="space-y-6">
+    <ProtectedPage 
+      user={user} 
+      requiredPermissions={['reports.daily']}
+      fallbackPath="/dashboard"
+    >
+      <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Relatórios Diários</h1>
@@ -90,6 +97,7 @@ export default function DailyReportsPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+      </div>
+    </ProtectedPage>
   );
 }

@@ -18,8 +18,9 @@ export default function LoginForm() {
 
     try {
       await login(email, password);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao fazer login');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao fazer login';
+      setError(errorMessage);
       setLoading(false);
     }
   };

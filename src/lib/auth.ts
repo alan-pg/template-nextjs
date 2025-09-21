@@ -46,7 +46,7 @@ export function verifyToken(token: string): JWTPayload | null {
 export async function getSessionUser(): Promise<User | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get('auth-token')?.value;
+    const token = cookieStore.get('session')?.value;
     
     if (!token) {
       return null;
@@ -74,7 +74,7 @@ export function setAuthCookie(token: string) {
   const isProduction = process.env.NODE_ENV === 'production';
   
   return {
-    name: 'auth-token',
+    name: 'session',
     value: token,
     httpOnly: true,
     secure: isProduction,

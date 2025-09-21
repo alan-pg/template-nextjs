@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { generateToken, type User } from './auth';
 import { ROLES } from './permissions';
+import { clearSessionCache } from './dal';
 
 // Mock users para demonstração
 const MOCK_USERS = [
@@ -31,13 +32,25 @@ const MOCK_USERS = [
 ];
 
 export async function login(email: string, password: string) {
+  // Validação básica de entrada
+  if (!email || !password) {
+    throw new Error('Email e senha são obrigatórios');
+  }
+
+  if (email.length > 254 || password.length > 100) {
+    throw new Error('Credenciais inválidas');
+  }
+
+  // Simular delay para prevenir timing attacks
+  await new Promise(resolve => setTimeout(resolve, 100));
+
   // Validar credenciais
   const mockUser = MOCK_USERS.find(
     u => u.email === email && u.password === password
   );
 
   if (!mockUser) {
-    return { success: false, error: 'Credenciais inválidas' };
+    throw new Error('Credenciais inválidas');
   }
 
   // Buscar permissões do role
@@ -60,9 +73,10 @@ export async function login(email: string, password: string) {
   cookieStore.set('session', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
     maxAge: 60 * 60 * 24 * 7, // 7 dias
     path: '/',
+    priority: 'high'
   });
 
   // Redirecionar para dashboard
@@ -72,5 +86,6 @@ export async function login(email: string, password: string) {
 export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete('session');
+  clearSessionCache();
   redirect('/login');
 }
